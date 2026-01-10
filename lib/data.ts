@@ -15,6 +15,7 @@ export let clients: Client[] = [
       relation: "Friend",
     },
     conditions: ["Hypertension", "Arthritis"],
+    assignedAgent: "agent-1",
   },
   {
     id: "2",
@@ -34,6 +35,7 @@ export let clients: Client[] = [
       relation: "Cousin",
     },
     conditions: ["Anxiety"],
+    assignedAgent: "agent-1",
   },
   {
     id: "3",
@@ -48,6 +50,7 @@ export let clients: Client[] = [
       phone: "(555) 001-2345",
       relation: "Caregiver",
     },
+    assignedAgent: "agent-1",
   },
   {
     id: "4",
@@ -61,6 +64,36 @@ export let clients: Client[] = [
       phone: "(555) 000-0001",
       relation: "Wife",
     },
+    assignedAgent: "agent-2",
+  },
+  {
+    id: "5",
+    name: "Thomas Anderson",
+    age: 35,
+    phone: "(555) 101-0101",
+    address: "303 Hacking Dr, Mega City",
+    status: "completed",
+    lastCheckIn: "2024-01-07", // Older date
+    primaryEmergencyContact: {
+      name: "Trinity",
+      phone: "(555) 999-9999",
+      relation: "Partner",
+    },
+    assignedAgent: "agent-1",
+  },
+  {
+    id: "6",
+    name: "Bilbo Baggins",
+    age: 111,
+    phone: "(555) 000-1111",
+    address: "1 Bagshot Row, Hobbiton",
+    status: "pending",
+    primaryEmergencyContact: {
+      name: "Frodo Baggins",
+      phone: "(555) 000-2222",
+      relation: "Nephew",
+    },
+    assignedAgent: "agent-2",
   },
 ];
 

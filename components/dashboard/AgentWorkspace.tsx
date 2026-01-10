@@ -12,15 +12,24 @@ import { Stage, LogEntry } from "@/lib/types";
 import { Header } from "@/components/dashboard/Header";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { ClientProfile } from "@/components/dashboard/ClientProfile";
-import { WorkflowPanel } from "@/components/dashboard/WorkflowPanel";
+import { Client } from "@/lib/types";
 
-export function AgentWorkspace() {
+import { WorkflowPanel } from "@/components/dashboard/WorkflowPanel";
+import { AnalyticsDashboard } from "@/components/dashboard/AnalyticsDashboard";
+
+interface AgentWorkspaceProps {
+  initialData?: Client[];
+}
+
+export function AgentWorkspace({ initialData }: AgentWorkspaceProps) {
   // We use a local state clone of clients to force re-renders,
   // though we also update the "global" clients in data.ts so logs page sees it.
-  const [clients, setClients] = useState(initialClients);
+  const dataSet = initialData || initialClients;
+  const [clients, setClients] = useState(dataSet);
   const [selectedClientId, setSelectedClientId] = useState<string | null>(
-    initialClients[0].id
+    dataSet[0]?.id || null
   );
+  const [activeView, setActiveView] = useState<"queue" | "analytics">("queue");
 
   const activeClient = clients.find((c) => c.id === selectedClientId);
 
@@ -40,10 +49,6 @@ export function AgentWorkspace() {
 
     // Update global state (pseudo-persistence)
     updateClientWorkflowState(activeClient.id, updates);
-  };
-
-  const handleClientSelect = (id: string) => {
-    setSelectedClientId(id);
   };
 
   const resetWorkflow = () => {
@@ -149,7 +154,12 @@ export function AgentWorkspace() {
       <Sidebar
         clients={clients}
         selectedClientId={selectedClientId}
-        onClientSelect={handleClientSelect}
+        onClientSelect={(id) => {
+          setSelectedClientId(id);
+          setActiveView("queue"); // Switch back to queue if client selected
+        }}
+        activeView={activeView}
+        onViewChange={setActiveView}
       />
 
       {/* Main Content */}
@@ -159,7 +169,12 @@ export function AgentWorkspace() {
 
         {/* Workspace */}
         <div className="flex-1 p-8 overflow-y-auto bg-neutral-50 dark:bg-black">
-          {activeClient ? (
+          {activeView === "analytics" ? (
+            <div className="max-w-5xl mx-auto h-full">
+              <h2 className="text-2xl font-bold mb-6">Agent Analytics</h2>
+              <AnalyticsDashboard />
+            </div>
+          ) : activeClient ? (
             <div className="max-w-5xl mx-auto grid grid-cols-12 gap-6">
               {/* Left Column: Client Profile */}
               <div className="col-span-12 lg:col-span-4 space-y-4">

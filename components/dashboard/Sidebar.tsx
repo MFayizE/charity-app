@@ -1,4 +1,15 @@
-import { Clock } from "lucide-react";
+import { useState } from "react";
+import { Clock, BarChart3, Users, Search, Filter } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { format } from "date-fns";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -9,13 +20,52 @@ interface SidebarProps {
   clients: Client[];
   selectedClientId: string | null;
   onClientSelect: (id: string) => void;
+  activeView: "queue" | "analytics";
+  onViewChange: (view: "queue" | "analytics") => void;
 }
 
 export function Sidebar({
   clients,
   selectedClientId,
   onClientSelect,
+  activeView,
+  onViewChange,
 }: SidebarProps) {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [dateFilter, setDateFilter] = useState("today"); // 'today' | 'all' | 'history'
+
+  const todayStr = format(new Date(), "yyyy-MM-dd");
+
+  const filteredClients = clients.filter((client) => {
+    // Search Filter
+    const matchesSearch = client.name
+      .toLowerCase()
+      .includes(searchQuery.toLowerCase());
+
+    // Status Filter
+    const matchesStatus =
+      statusFilter === "all" || client.status === statusFilter;
+
+    // Date Filter
+    let matchesDate = true;
+    const checkIn = client.lastCheckIn;
+
+    if (dateFilter === "today") {
+      // Show pending (future/now) AND items checked in today
+      matchesDate =
+        client.status === "pending" ||
+        client.status === "escalated" || // Escalated usually implies active today
+        checkIn === todayStr;
+    } else if (dateFilter === "history") {
+      // Show old items only
+      matchesDate = checkIn !== undefined && checkIn !== todayStr;
+    }
+    // 'all' shows everything
+
+    return matchesSearch && matchesStatus && matchesDate;
+  });
+
   return (
     <aside className="w-80 border-r bg-white dark:bg-neutral-900/50 backdrop-blur-xl flex flex-col z-20 shadow-sm">
       <div className="p-6 border-b">
@@ -30,13 +80,84 @@ export function Sidebar({
         </p>
       </div>
 
+      <div className="px-4 pt-4">
+        <div className="grid grid-cols-2 gap-2 p-1 bg-neutral-100 dark:bg-neutral-800 rounded-lg">
+          <Button
+            variant="ghost"
+            size="sm"
+            className={cn(
+              "h-8 text-xs font-medium",
+              activeView === "queue" && "bg-white dark:bg-black shadow-sm"
+            )}
+            onClick={() => onViewChange("queue")}
+          >
+            <Users className="w-3 h-3 mr-2" />
+            Queue
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className={cn(
+              "h-8 text-xs font-medium",
+              activeView === "analytics" && "bg-white dark:bg-black shadow-sm"
+            )}
+            onClick={() => onViewChange("analytics")}
+          >
+            <BarChart3 className="w-3 h-3 mr-2" />
+            Stats
+          </Button>
+        </div>
+      </div>
+
+      <div className="px-4 py-2 space-y-2">
+        <div className="relative">
+          <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search clients..."
+            className="pl-8 h-9 text-sm"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+        <div className="flex gap-2">
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="h-8 text-xs">
+              <SelectValue placeholder="Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Status</SelectItem>
+              <SelectItem value="pending">Pending</SelectItem>
+              <SelectItem value="completed">Completed</SelectItem>
+              <SelectItem value="escalated">Escalated</SelectItem>
+              <SelectItem value="unreachable">Unreachable</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={dateFilter} onValueChange={setDateFilter}>
+            <SelectTrigger className="h-8 text-xs">
+              <Filter className="w-3 h-3 mr-2" />
+              <SelectValue placeholder="Date" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="today">Today</SelectItem>
+              <SelectItem value="history">History</SelectItem>
+              <SelectItem value="all">All dates</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
       <div className="p-4">
         <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
           Today&apos;s Queue
         </h2>
         <ScrollArea className="h-[calc(100vh-200px)]">
           <div className="space-y-2">
-            {clients.map((client) => (
+            {filteredClients.length === 0 && (
+              <div className="p-4 text-center text-xs text-muted-foreground">
+                No clients found matching filters.
+              </div>
+            )}
+            {filteredClients.map((client) => (
               <div
                 key={client.id}
                 onClick={() => onClientSelect(client.id)}

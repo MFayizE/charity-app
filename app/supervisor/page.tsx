@@ -8,7 +8,9 @@ import { SupervisorWorkspace } from "@/components/dashboard/SupervisorWorkspace"
 import { clients } from "@/lib/data";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, BarChart3, List } from "lucide-react";
+import { ActivityLog } from "@/components/dashboard/ActivityLog";
+import { AnalyticsDashboard } from "@/components/dashboard/AnalyticsDashboard";
 
 export default function SupervisorPage() {
   const [activeTab, setActiveTab] = useState("escalations");
@@ -57,7 +59,15 @@ export default function SupervisorPage() {
               </TabsTrigger>
               <TabsTrigger value="agent" className="gap-2">
                 <Users className="w-4 h-4" />
-                Agent View (All Clients)
+                Agent View
+              </TabsTrigger>
+              <TabsTrigger value="analytics" className="gap-2">
+                <BarChart3 className="w-4 h-4" />
+                Analytics
+              </TabsTrigger>
+              <TabsTrigger value="activity" className="gap-2">
+                <List className="w-4 h-4" />
+                Activity Log
               </TabsTrigger>
             </TabsList>
           </div>
@@ -73,10 +83,21 @@ export default function SupervisorPage() {
               value="agent"
               className="h-full m-0 p-0 data-[state=inactive]:hidden"
             >
-              {/* We wrap AgentWorkspace to ensure it fits the container */}
               <div className="h-full overflow-hidden">
-                <AgentWorkspace />
+                <AgentWorkspace initialData={clients} />
               </div>
+            </TabsContent>
+            <TabsContent
+              value="analytics"
+              className="h-full m-0 p-6 overflow-hidden bg-neutral-50/50 dark:bg-neutral-900/50 data-[state=inactive]:hidden"
+            >
+              <AnalyticsDashboard />
+            </TabsContent>
+            <TabsContent
+              value="activity"
+              className="h-full m-0 p-6 overflow-hidden bg-white dark:bg-neutral-900 data-[state=inactive]:hidden"
+            >
+              <ActivityLog />
             </TabsContent>
           </div>
         </Tabs>

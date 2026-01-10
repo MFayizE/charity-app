@@ -21,6 +21,7 @@ export interface Client {
   primaryEmergencyContact: Contact;
   secondaryEmergencyContact?: Contact;
   conditions?: string[];
+  assignedAgent?: string;
   // Session State
   workflowStage?: Stage;
   callAttempts?: number;

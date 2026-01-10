@@ -1,9 +1,12 @@
+import { useState } from "react";
 import {
   Phone,
   PhoneOff,
   MessageSquare,
   ShieldAlert,
   CheckCircle2,
+  AlertTriangle,
+  FileText,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -48,6 +51,11 @@ export function WorkflowPanel({
   onRetryCall,
   onCompleteTask,
 }: WorkflowPanelProps) {
+  const [isNoteOpen, setIsNoteOpen] = useState(false);
+
+  const isActive =
+    stage !== "IDLE" && stage !== "COMPLETED" && stage !== "SUPERVISOR_REVIEW";
+
   const handleAnswer = () => {
     // Requirements: "Answered – Call completed. Thank you. No option for comment."
     onSetOutcome("Routine Check-in");
@@ -407,6 +415,53 @@ export function WorkflowPanel({
             The interaction log has been saved and the workflow is closed.
           </p>
           {/* We can reset here if we want, but the parent handles "Return to Dashboard" conceptually by selecting next client or resetting */}
+        </div>
+      )}
+      {/* GLOBAL TOOLS FOOTER */}
+      {isActive && (
+        <div className="p-4 border-t bg-neutral-50 dark:bg-neutral-900 grid grid-cols-2 gap-4">
+          <Button
+            variant={isNoteOpen ? "secondary" : "outline"}
+            onClick={() => setIsNoteOpen(!isNoteOpen)}
+            className="flex items-center gap-2"
+          >
+            <FileText className="w-4 h-4" />
+            {isNoteOpen ? "Hide Notes" : "Add Note"}
+          </Button>
+          <Button
+            variant="destructive"
+            className="flex items-center gap-2 bg-red-100 text-red-700 hover:bg-red-200 border-red-200"
+            onClick={() => {
+              onSetOutcome("Escalated Manually");
+              onSetStage("SUPERVISOR_REVIEW");
+            }}
+          >
+            <AlertTriangle className="w-4 h-4" />
+            Escalate
+          </Button>
+        </div>
+      )}
+
+      {/* PERSISTENT NOTE OVERLAY */}
+      {isNoteOpen && isActive && (
+        <div className="absolute inset-x-0 bottom-[88px] bg-white dark:bg-neutral-900 border-t border-b shadow-2xl p-4 z-20 animate-in slide-in-from-bottom-10">
+          <div className="flex justify-between items-center mb-2">
+            <span className="font-semibold text-sm">Quick Note</span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsNoteOpen(false)}
+              className="h-6 w-6 p-0"
+            >
+              &times;
+            </Button>
+          </div>
+          <Textarea
+            placeholder="Type notes here..."
+            className="min-h-[100px]"
+            value={note}
+            onChange={(e) => onSetNote(e.target.value)}
+          />
         </div>
       )}
     </Card>
