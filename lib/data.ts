@@ -1,4 +1,4 @@
-import { Client, LogEntry } from "./types";
+import { Client, LogEntry, Script, PerformanceMetric } from "./types";
 
 export let clients: Client[] = [
   {
@@ -95,6 +95,38 @@ export let clients: Client[] = [
     },
     assignedAgent: "agent-2",
   },
+  {
+    id: "7",
+    name: "Harry Potter",
+    age: 12,
+    phone: "(555) 394-0000",
+    address: "4 Privet Drive, Surrey",
+    status: "escalated",
+    primaryEmergencyContact: {
+      name: "Sirius Black",
+      phone: "(555) 394-0001",
+      relation: "Godfather",
+    },
+    assignedAgent: "agent-1",
+    assignedSupervisor: "supervisor-1",
+    workflowStage: "SUPERVISOR_REVIEW",
+    callAttempts: 3,
+  },
+];
+
+export const scripts: Script[] = [
+  {
+    id: "s-1",
+    name: "Standard Check-in",
+    content:
+      "Hi, this is [Agent Name] from CareConnect. I'm just calling to check in on you today. How are you feeling? Do you have enough medication and food for the day?",
+  },
+  {
+    id: "s-2",
+    name: "Weekend Check-in",
+    content:
+      "Good morning! Just doing our specific weekend check-in. Any plans for family visits today?",
+  },
 ];
 
 export let mockLogs: LogEntry[] = [
@@ -137,6 +169,63 @@ export function updateClientWorkflowState(
   clients = clients.map((c) => (c.id === id ? { ...c, ...updates } : c));
 }
 
+export function addClient(client: Client) {
+  clients = [...clients, client];
+}
+
 export function addLogEntry(entry: LogEntry) {
   mockLogs = [entry, ...mockLogs];
 }
+
+export const mockPerformanceMetrics: PerformanceMetric[] = [
+  {
+    id: "agent-1",
+    name: "Agent Smith",
+    role: "agent",
+    avgDuration: 45,
+    callsCompleted: 120,
+    escalationRate: 2,
+    rating: "High",
+    status: "Active",
+  },
+  {
+    id: "agent-2",
+    name: "Agent Jones",
+    role: "agent",
+    avgDuration: 180,
+    callsCompleted: 40,
+    escalationRate: 15,
+    rating: "Low",
+    status: "Active",
+  },
+  {
+    id: "agent-3",
+    name: "Agent Brown",
+    role: "agent",
+    avgDuration: 75,
+    callsCompleted: 85,
+    escalationRate: 5,
+    rating: "Average",
+    status: "Offline",
+  },
+  {
+    id: "sup-1",
+    name: "Supervisor Sarah",
+    role: "supervisor",
+    avgDuration: 300,
+    callsCompleted: 15,
+    escalationRate: 0,
+    rating: "High",
+    status: "Active",
+  },
+  {
+    id: "sup-2",
+    name: "Supervisor Mike",
+    role: "supervisor",
+    avgDuration: 450,
+    callsCompleted: 10,
+    escalationRate: 0,
+    rating: "Average",
+    status: "Offline",
+  },
+];

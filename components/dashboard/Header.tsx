@@ -1,7 +1,13 @@
-import { History, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import Link from "next/link";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { UserCircle } from "lucide-react";
 
 interface HeaderProps {
   activeClientId?: string;
@@ -20,19 +26,26 @@ export function Header({ activeClientId }: HeaderProps) {
         </span>
       </div>
       <div className="flex items-center gap-2">
-        <Link href="/logs">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="rounded-full"
-            title="View Logs"
-          >
-            <History className="w-4 h-4" />
-          </Button>
-        </Link>
-        <Button variant="ghost" size="icon" className="rounded-full">
-          <AlertCircle className="w-4 h-4" />
-        </Button>
+        {/* Role Switcher for Testing */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="sm" className="gap-2">
+              <UserCircle className="w-4 h-4" />
+              Switch Role
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <Link href="/">
+              <DropdownMenuItem>Agent View</DropdownMenuItem>
+            </Link>
+            <Link href="/supervisor">
+              <DropdownMenuItem>Supervisor View</DropdownMenuItem>
+            </Link>
+            <Link href="/admin">
+              <DropdownMenuItem>Admin View</DropdownMenuItem>
+            </Link>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </header>
   );

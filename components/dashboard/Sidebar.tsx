@@ -22,6 +22,7 @@ interface SidebarProps {
   onClientSelect: (id: string) => void;
   activeView: "queue" | "analytics";
   onViewChange: (view: "queue" | "analytics") => void;
+  role?: "agent" | "supervisor" | "admin";
 }
 
 export function Sidebar({
@@ -30,6 +31,7 @@ export function Sidebar({
   onClientSelect,
   activeView,
   onViewChange,
+  role = "agent",
 }: SidebarProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -81,32 +83,38 @@ export function Sidebar({
       </div>
 
       <div className="px-4 pt-4">
-        <div className="grid grid-cols-2 gap-2 p-1 bg-neutral-100 dark:bg-neutral-800 rounded-lg">
-          <Button
-            variant="ghost"
-            size="sm"
-            className={cn(
-              "h-8 text-xs font-medium",
-              activeView === "queue" && "bg-white dark:bg-black shadow-sm"
-            )}
-            onClick={() => onViewChange("queue")}
-          >
-            <Users className="w-3 h-3 mr-2" />
-            Queue
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className={cn(
-              "h-8 text-xs font-medium",
-              activeView === "analytics" && "bg-white dark:bg-black shadow-sm"
-            )}
-            onClick={() => onViewChange("analytics")}
-          >
-            <BarChart3 className="w-3 h-3 mr-2" />
-            Stats
-          </Button>
-        </div>
+        {role !== "agent" ? (
+          <div className="grid grid-cols-2 gap-2 p-1 bg-neutral-100 dark:bg-neutral-800 rounded-lg">
+            <Button
+              variant="ghost"
+              size="sm"
+              className={cn(
+                "h-8 text-xs font-medium",
+                activeView === "queue" && "bg-white dark:bg-black shadow-sm"
+              )}
+              onClick={() => onViewChange("queue")}
+            >
+              <Users className="w-3 h-3 mr-2" />
+              Queue
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className={cn(
+                "h-8 text-xs font-medium",
+                activeView === "analytics" && "bg-white dark:bg-black shadow-sm"
+              )}
+              onClick={() => onViewChange("analytics")}
+            >
+              <BarChart3 className="w-3 h-3 mr-2" />
+              Stats
+            </Button>
+          </div>
+        ) : (
+          <div className="p-2 bg-neutral-100 dark:bg-neutral-800 rounded-lg text-center text-xs font-medium text-muted-foreground">
+            Assigned Clients
+          </div>
+        )}
       </div>
 
       <div className="px-4 py-2 space-y-2">

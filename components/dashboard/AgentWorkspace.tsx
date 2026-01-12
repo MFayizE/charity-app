@@ -19,9 +19,13 @@ import { AnalyticsDashboard } from "@/components/dashboard/AnalyticsDashboard";
 
 interface AgentWorkspaceProps {
   initialData?: Client[];
+  role?: "agent" | "supervisor" | "admin";
 }
 
-export function AgentWorkspace({ initialData }: AgentWorkspaceProps) {
+export function AgentWorkspace({
+  initialData,
+  role = "agent",
+}: AgentWorkspaceProps) {
   // We use a local state clone of clients to force re-renders,
   // though we also update the "global" clients in data.ts so logs page sees it.
   const dataSet = initialData || initialClients;
@@ -61,24 +65,11 @@ export function AgentWorkspace({ initialData }: AgentWorkspaceProps) {
   };
 
   const startCall = () => {
-    updateActiveClient({ workflowStage: "DIALING" });
-    // Simulate connection time
-    setTimeout(() => {
-      // Need to check if we are still on the same client and stage to avoid race conditions
-      // For simplicity in this mock, we'll just assume yes or it will update the client object
-      // A robust app would use refs or IDs here.
-      setClients((prev) =>
-        prev.map((c) => {
-          if (c.id === selectedClientId && c.workflowStage === "DIALING") {
-            // Trigger global update inside here strictly speaking is a side effect,
-            // but for this simple app it works to keep them in sync.
-            updateClientWorkflowState(c.id, { workflowStage: "CONNECTED" });
-            return { ...c, workflowStage: "CONNECTED" };
-          }
-          return c;
-        })
-      );
-    }, 1500);
+    // Instant connection per new requirements
+    updateActiveClient({ workflowStage: "CONNECTED" });
+    updateClientWorkflowState(activeClient?.id || "", {
+      workflowStage: "CONNECTED",
+    });
   };
 
   const retryCall = () => {
@@ -90,8 +81,6 @@ export function AgentWorkspace({ initialData }: AgentWorkspaceProps) {
     updateActiveClient({ workflowStage: newStage });
   const handleSetOutcome = (newOutcome: string) =>
     updateActiveClient({ tempOutcome: newOutcome });
-  const handleSetNote = (newNote: string) =>
-    updateActiveClient({ tempNote: newNote });
 
   const completeTask = () => {
     if (!activeClient) return;
@@ -160,6 +149,7 @@ export function AgentWorkspace({ initialData }: AgentWorkspaceProps) {
         }}
         activeView={activeView}
         onViewChange={setActiveView}
+        role={role}
       />
 
       {/* Main Content */}
@@ -178,7 +168,7 @@ export function AgentWorkspace({ initialData }: AgentWorkspaceProps) {
             <div className="max-w-5xl mx-auto grid grid-cols-12 gap-6">
               {/* Left Column: Client Profile */}
               <div className="col-span-12 lg:col-span-4 space-y-4">
-                <ClientProfile client={activeClient} />
+                <ClientProfile client={activeClient} role={role} />
               </div>
 
               {/* Right Column: Workflow Action Information */}
@@ -188,11 +178,8 @@ export function AgentWorkspace({ initialData }: AgentWorkspaceProps) {
                   stage={stage}
                   callAttempt={callAttempt}
                   outcome={outcome}
-                  note={note}
-                  onStartCall={startCall}
                   onSetStage={handleSetStage}
                   onSetOutcome={handleSetOutcome}
-                  onSetNote={handleSetNote}
                   onRetryCall={retryCall}
                   onCompleteTask={completeTask}
                 />

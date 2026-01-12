@@ -14,9 +14,10 @@ import { mockLogs } from "@/lib/data";
 
 interface ClientProfileProps {
   client: Client;
+  role?: "agent" | "supervisor" | "admin";
 }
 
-export function ClientProfile({ client }: ClientProfileProps) {
+export function ClientProfile({ client, role = "agent" }: ClientProfileProps) {
   const clientLogs = mockLogs
     .filter((l) => l.clientId === client.id)
     .sort(
@@ -33,7 +34,7 @@ export function ClientProfile({ client }: ClientProfileProps) {
               {client.name.charAt(0)}
             </AvatarFallback>
           </Avatar>
-          {client.conditions && (
+          {role !== "agent" && client.conditions && (
             <div className="flex flex-wrap gap-1 justify-end max-w-[50%]">
               {client.conditions.map((c) => (
                 <Badge
@@ -48,9 +49,11 @@ export function ClientProfile({ client }: ClientProfileProps) {
           )}
         </div>
         <CardTitle className="mt-4 text-2xl">{client.name}</CardTitle>
-        <CardDescription className="flex items-center gap-1 mt-1">
-          <MapPin className="w-3 h-3" /> {client.address}
-        </CardDescription>
+        {role !== "agent" && (
+          <CardDescription className="flex items-center gap-1 mt-1">
+            <MapPin className="w-3 h-3" /> {client.address}
+          </CardDescription>
+        )}
       </CardHeader>
 
       <Tabs
@@ -74,23 +77,25 @@ export function ClientProfile({ client }: ClientProfileProps) {
             </p>
             <p className="font-medium text-lg">{client.phone}</p>
           </div>
-          <div className="space-y-1">
-            <p className="text-xs font-semibold text-muted-foreground uppercase">
-              Emergency Contact
-            </p>
-            <div className="flex items-center gap-2 p-2 rounded-lg bg-neutral-100 dark:bg-neutral-800/50">
-              <ShieldAlert className="w-4 h-4 text-primary" />
-              <div>
-                <p className="text-sm font-medium">
-                  {client.primaryEmergencyContact.name}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {client.primaryEmergencyContact.relation} •{" "}
-                  {client.primaryEmergencyContact.phone}
-                </p>
+          {role !== "agent" && (
+            <div className="space-y-1">
+              <p className="text-xs font-semibold text-muted-foreground uppercase">
+                Emergency Contact
+              </p>
+              <div className="flex items-center gap-2 p-2 rounded-lg bg-neutral-100 dark:bg-neutral-800/50">
+                <ShieldAlert className="w-4 h-4 text-primary" />
+                <div>
+                  <p className="text-sm font-medium">
+                    {client.primaryEmergencyContact.name}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {client.primaryEmergencyContact.relation} •{" "}
+                    {client.primaryEmergencyContact.phone}
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </TabsContent>
 
         <TabsContent value="history" className="flex-1 p-0 overflow-hidden">

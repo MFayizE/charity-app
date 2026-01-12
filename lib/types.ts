@@ -22,11 +22,18 @@ export interface Client {
   secondaryEmergencyContact?: Contact;
   conditions?: string[];
   assignedAgent?: string;
+  assignedSupervisor?: string;
   // Session State
   workflowStage?: Stage;
   callAttempts?: number;
   tempOutcome?: string;
   tempNote?: string;
+}
+
+export interface Script {
+  id: string;
+  name: string;
+  content: string;
 }
 
 export interface LogEntry {
@@ -38,6 +45,7 @@ export interface LogEntry {
   outcome: string;
   notes?: string;
   workflow: string;
+  duration?: number;
 }
 
 export type Stage =
@@ -50,3 +58,14 @@ export type Stage =
   | "ESCALATION_PRIMARY"
   | "ESCALATION_SECONDARY"
   | "COMPLETED";
+
+export interface PerformanceMetric {
+  id: string;
+  name: string;
+  role: "agent" | "supervisor";
+  avgDuration: number; // in seconds
+  callsCompleted: number;
+  escalationRate: number; // percentage
+  rating: "High" | "Average" | "Low";
+  status: "Active" | "Offline";
+}
